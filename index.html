@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Repaso de derivadas</title>
+<meta name="description" content="Ejercicios aleatorios de derivadas e integrales con revisión, pistas y solución paso a paso.">
+<meta name="theme-color" content="#1f1e1d">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Derivadas">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+@font-face { font-family: "STIX"; src: url(stix.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "STIX"; src: url(stix-italic.woff2) format("woff2"); font-style: italic; font-display: swap; }
+:root {
+  /* superficies grises (Material 3, tema oscuro) */
+  --bg: #1f1e1d; --surface: #262624; --surface-2: #30302e; --surface-3: #3a3a37; --outline: #4a4a46;
+  --on: #faf9f5; --muted: #aaa89f;
+  /* acento Claude */
+  --primary: #d97757; --on-primary: #1f1e1d; --primary-soft: rgba(217, 119, 87, 0.16); --primary-text: #eb9a7d;
+  --ok: #9bc19a; --ok-soft: rgba(155, 193, 154, 0.13);
+  --bad: #f2958c; --bad-soft: rgba(242, 149, 140, 0.13);
+  --warn: #e3bb72; --warn-soft: rgba(227, 187, 114, 0.13);
+  --sans: -apple-system, BlinkMacSystemFont, "Roboto", "Segoe UI", sans-serif;
+  --math: "STIX", "STIX Two Text", "Times New Roman", serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: var(--on); font: 16px/1.5 var(--sans); }
+[hidden] { display: none !important; }
+button { font-family: var(--sans); touch-action: manipulation; user-select: none; -webkit-user-select: none; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+.bar {
+  position: sticky; top: 0; z-index: 2; background: var(--bg);
+  padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));
+}
+.bar > div { max-width: 640px; margin: 0 auto; height: 56px; display: flex; align-items: center; justify-content: space-between; }
+h1 { font-size: 1.25rem; font-weight: 500; margin: 0; }
+.icon-btn { width: 44px; height: 44px; margin-right: -10px; border: 0; border-radius: 50%; background: none; color: var(--muted); display: grid; place-items: center; }
+.icon-btn:active { background: var(--surface-2); }
+
+main {
+  max-width: calc(640px + 32px); margin: 0 auto; display: flex; flex-direction: column; gap: 12px;
+  padding: 4px max(16px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+}
+.topics { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px; scrollbar-width: none; }
+.topics::-webkit-scrollbar { display: none; }
+.chip { flex: none; min-height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--outline); background: none; color: var(--muted); font-size: 0.875rem; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.chip[aria-pressed="true"] { border-color: transparent; background: var(--primary-soft); color: var(--primary-text); }
+.chip[aria-pressed="true"]::before { content: "✓"; }
+.chip .acc { font-size: 0.75rem; opacity: 0.75; font-variant-numeric: tabular-nums; }
+
+.stats { display: flex; gap: 20px; font-size: 0.8125rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.stats b { color: var(--on); font-size: 1rem; font-weight: 600; margin-right: 4px; }
+
+.card { background: var(--surface); border-radius: 16px; padding: 20px 16px 16px; display: flex; flex-direction: column; gap: 16px; }
+.qhead { display: flex; justify-content: space-between; gap: 12px; font-size: 0.8125rem; font-weight: 500; }
+.tag { color: var(--primary-text); }
+.verb { color: var(--muted); }
+.problem { font-family: var(--math); font-size: clamp(1.6rem, 7vw, 2.25rem); line-height: 1.6; text-align: center; overflow-x: auto; padding: 8px 0; }
+.problem .lhs { color: var(--muted); }
+.integral { font-size: 1.4em; vertical-align: -0.12em; }
+sup { font-size: 0.62em; line-height: 0; }
+.frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 0.12em; line-height: 1.25; }
+.frac > span:first-child { border-bottom: 1.5px solid currentColor; padding: 0 0.25em 1px; }
+.frac > span:last-child { padding: 1px 0.25em 0; }
+
+/* campo de texto Material "outlined" */
+.field { position: relative; }
+.field label { position: absolute; top: -9px; left: 10px; padding: 0 4px; background: var(--surface); font-size: 0.75rem; color: var(--muted); }
+.field:focus-within label { color: var(--primary-text); }
+/* 16px o más: así iOS no hace zoom al tocar el campo */
+#resp { width: 100%; height: 56px; padding: 0 14px; font: 18px var(--sans); color: var(--on); background: transparent; border: 1px solid var(--outline); border-radius: 8px; outline: none; -webkit-appearance: none; }
+#resp:focus { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+#resp::placeholder { color: #77756e; }
+.preview { font-size: 0.8125rem; color: var(--muted); margin-top: -10px; padding: 0 4px; overflow-wrap: anywhere; }
+.preview:empty { display: none; }
+.preview.err { color: var(--bad); }
+.keys { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.key { height: 44px; padding: 0; border: 0; border-radius: 8px; background: var(--surface-2); color: var(--on); font-size: 1rem; }
+.key:active { background: var(--surface-3); }
+
+.actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.btn { min-height: 44px; padding: 0 8px; border: 0; border-radius: 999px; font-size: 0.875rem; font-weight: 600; background: var(--surface-2); color: var(--on); }
+.btn:active { filter: brightness(1.15); }
+.btn.primary { grid-column: 1 / -1; min-height: 52px; font-size: 1rem; background: var(--primary); color: var(--on-primary); }
+.btn.ghost { background: none; color: var(--primary-text); }
+
+.feedback { border-radius: 12px; padding: 12px 14px; font-weight: 600; display: flex; flex-direction: column; gap: 2px; }
+.feedback small { font-weight: 400; font-size: 0.875rem; }
+.feedback.ok { background: var(--ok-soft); color: var(--ok); }
+.feedback.bad { background: var(--bad-soft); color: var(--bad); }
+.feedback.warn { background: var(--warn-soft); color: var(--warn); }
+.feedback.info { background: var(--primary-soft); color: var(--primary-text); }
+.solution { border-top: 1px solid var(--surface-3); padding-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+.solution h2 { font-size: 0.8125rem; font-weight: 500; color: var(--muted); margin: 0; }
+.solution ol { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 8px; }
+.solution li { font-family: var(--math); font-size: 1.1rem; overflow-wrap: anywhere; }
+.solution li::marker { color: var(--primary); font-family: var(--sans); font-size: 0.85rem; }
+.final { font-family: var(--math); font-size: 1.4rem; overflow-x: auto; padding: 8px 0 2px; text-align: center; }
+.final b { color: var(--primary-text); font-weight: 400; }
+
+details { color: var(--muted); font-size: 0.875rem; }
+summary { min-height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+details p { margin: 0 0 8px; }
+code { color: var(--on); background: var(--surface-2); padding: 1px 6px; border-radius: 4px; }
+@media (prefers-reduced-motion: no-preference) {
+  .card.pop { animation: pop 0.22s ease-out; }
+  @keyframes pop { from { transform: translateY(6px); opacity: 0.5; } to { transform: none; opacity: 1; } }
+}
+</style>
+</head>
+<body>
+<header class="bar"><div>
+  <h1>Derivadas e integrales</h1>
+  <button class="icon-btn" id="resetBtn" type="button" aria-label="Reiniciar marcador">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v5h5"/></svg>
+  </button>
+</div></header>
+
+<main>
+  <div class="topics" id="topics" role="group" aria-label="Temas"></div>
+  <div class="stats" aria-live="polite">
+    <span><b id="sOk">0</b>correctos</span>
+    <span><b id="sTot">0</b>intentados</span>
+    <span><b id="sStreak">0</b>racha</span>
+  </div>
+
+  <section class="card" id="card">
+    <div class="qhead"><span class="tag" id="tag"></span><span class="verb" id="verb"></span></div>
+    <div class="problem" id="problem"></div>
+    <div class="field">
+      <label for="resp">Tu respuesta</label>
+      <input id="resp" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+    </div>
+    <div class="preview" id="preview"></div>
+    <div class="keys" id="keys"></div>
+    <div class="actions">
+      <button class="btn primary" id="checkBtn" type="button">Revisar</button>
+      <button class="btn" id="hintBtn" type="button">Pista</button>
+      <button class="btn" id="solBtn" type="button">Solución</button>
+      <button class="btn ghost" id="nextBtn" type="button">Saltar →</button>
+    </div>
+    <div class="feedback" id="feedback" role="status" hidden></div>
+    <div class="solution" id="solution" hidden>
+      <h2>Solución paso a paso</h2>
+      <ol id="steps"></ol>
+      <div class="final" id="final"></div>
+    </div>
+  </section>
+
+  <details>
+    <summary>¿Cómo escribo las respuestas?</summary>
+    <p>Potencias con <code>^</code>: <code>3x^2</code>. Usa paréntesis en exponentes y denominadores: <code>e^(4x)</code>, <code>6/(x+3)^2</code>.</p>
+    <p>Puedes escribir <code>sen</code> o <code>sin</code>, y <code>ln</code>. En integrales termina con <code>+ C</code>.</p>
+  </details>
+</main>
+
+<script src="math.js"></script>
+<script>
+(() => {
+  // ---------- utilidades de formato ----------
+  const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  const X = '<i>x</i>';
+  const m = n => String(n).replace('-', '−');
+  const pw = n => n === 0 ? '' : n === 1 ? X : `${X}<sup>${m(n)}</sup>`;
+  const cf = a => a === 1 ? '' : a === -1 ? '−' : m(a);
+  const term = (a, n) => n === 0 ? m(a) : cf(a) + pw(n);
+  const poly = terms => {
+    let s = '';
+    terms.forEach(([a, n]) => {
+      if (a === 0) return;
+      const t = term(Math.abs(a), n);
+      s += s === '' ? (a < 0 ? '−' : '') + t : (a < 0 ? ' − ' : ' + ') + t;
+    });
+    return s || '0';
+  };
+  const polyM = terms => terms.filter(t => t[0] !== 0).map(([a, n]) => `(${a})*x^${n}`).join('+') || '0';
+  const frac = (num, den) => `<span class="frac"><span>${num}</span><span>${den}</span></span>`;
+  const supIf = n => n > 1 ? `<sup>${n}</sup>` : '';
+  const nz = (a, b) => { let v; do { v = R(a, b); } while (v === 0); return v; };
+
+  // ---------- generadores ----------
+  const T = {
+    pot: 'Potencia', pro: 'Producto', coc: 'Cociente', cad: 'Cadena', esp: 'sen, cos, eˣ, ln', int: 'Integrales'
+  };
+
+  function gPot() {
+    const a = pick([1, 2, 3, 4, 5, 6, -2, -3]), n = R(2, 7);
+    return { topic: 'pot', q: term(a, n), ans: `${a * n}*x^${n - 1}`, ansH: term(a * n, n - 1),
+      steps: [`Baja el exponente a multiplicar: ${m(a)} · ${n} = ${m(a * n)}`, `Réstale 1 al exponente: ${n} − 1 = ${n - 1}`] };
+  }
+  function gPoly() {
+    const a = nz(-4, 5), b = nz(-6, 6), c = nz(-9, 9), d = R(1, 12);
+    return { topic: 'pot', q: poly([[a, 3], [b, 2], [c, 1], [d, 0]]),
+      ans: polyM([[3 * a, 2], [2 * b, 1], [c, 0]]), ansH: poly([[3 * a, 2], [2 * b, 1], [c, 0]]),
+      steps: [`Deriva término por término`, `${term(a, 3)} → ${term(3 * a, 2)}`, `${term(b, 2)} → ${term(2 * b, 1)}`,
+        `${term(c, 1)} → ${m(c)}`, `${d} → 0 (la derivada de una constante es 0)`] };
+  }
+  function gNeg() {
+    const a = R(1, 6), n = R(2, 5);
+    return { topic: 'pot', q: frac(a, pw(n)), ans: `-${a * n}/x^${n + 1}`, ansH: '−' + frac(a * n, pw(n + 1)), negHint: true,
+      steps: [`Reescribe con exponente negativo: ${a}${X}<sup>−${n}</sup>`, `Baja el exponente: ${a} · (−${n}) = −${a * n}`,
+        `Resta 1 al exponente: −${n} − 1 = −${n + 1}`, `Queda −${a * n}${X}<sup>−${n + 1}</sup>, que es lo mismo que la fracción`] };
+  }
+  function gProd() {
+    const mm = R(2, 4), k = R(1, 6), a = R(2, 5);
+    return { topic: 'pro', q: `(${pw(mm)} + ${k})(${a}${X})`,
+      ans: `${(mm + 1) * a}*x^${mm}+${a * k}`, ansH: `${term((mm + 1) * a, mm)} + ${a * k}`,
+      steps: [`Primero: f = ${pw(mm)} + ${k}  →  f′ = ${term(mm, mm - 1)}`, `Segundo: g = ${a}${X}  →  g′ = ${a}`,
+        `f′·g = (${term(mm, mm - 1)})(${a}${X}) = ${term(mm * a, mm)}`, `f·g′ = (${pw(mm)} + ${k})(${a}) = ${term(a, mm)} + ${a * k}`,
+        `Suma: ${term(mm * a, mm)} + ${term(a, mm)} + ${a * k}`] };
+  }
+  function gCocA() {
+    const a = R(2, 6), b = R(1, 6);
+    return { topic: 'coc', q: frac(`${a}${X}`, `${X} + ${b}`), ans: `${a * b}/(x+${b})^2`,
+      ansH: frac(a * b, `(${X} + ${b})<sup>2</sup>`),
+      steps: [`Arriba: f = ${a}${X}  →  f′ = ${a}`, `Abajo: g = ${X} + ${b}  →  g′ = 1`,
+        `f′·g − f·g′ = ${a}(${X} + ${b}) − ${a}${X}·1 = ${a}${X} + ${a * b} − ${a}${X} = ${a * b}`, `Divide entre g²: (${X} + ${b})<sup>2</sup>`] };
+  }
+  function gCocB() {
+    const a = R(2, 5), b = R(1, 6);
+    return { topic: 'coc', q: frac(`${a}${X}`, `${pw(2)} + ${b}`), ans: `(${a * b}-${a}*x^2)/(x^2+${b})^2`,
+      ansH: frac(`${a * b} − ${term(a, 2)}`, `(${pw(2)} + ${b})<sup>2</sup>`),
+      steps: [`Arriba: f = ${a}${X}  →  f′ = ${a}`, `Abajo: g = ${pw(2)} + ${b}  →  g′ = 2${X}`,
+        `f′·g = ${a}(${pw(2)} + ${b}) = ${term(a, 2)} + ${a * b}`, `f·g′ = ${a}${X} · 2${X} = ${term(2 * a, 2)}`,
+        `Resta: ${term(a, 2)} + ${a * b} − ${term(2 * a, 2)} = ${a * b} − ${term(a, 2)}`, `Divide entre g²: (${pw(2)} + ${b})<sup>2</sup>`] };
+  }
+  function gCadA() {
+    const a = R(2, 5), b = R(1, 7), n = R(2, 5);
+    return { topic: 'cad', q: `(${a}${X} + ${b})<sup>${n}</sup>`,
+      ans: `${n * a}*(${a}*x+${b})^${n - 1}`, missing: `${n}*(${a}*x+${b})^${n - 1}`,
+      ansH: `${n * a}(${a}${X} + ${b})${supIf(n - 1)}`,
+      steps: [`Adentro: ${a}${X} + ${b}   ·   su derivada: ${a}`, `Afuera: (algo)<sup>${n}</sup> → ${n}(algo)${supIf(n - 1)}, con lo de adentro intacto`,
+        `Multiplica por la derivada de adentro: ${n} · ${a} = ${n * a}`] };
+  }
+  function gCadB() {
+    const mm = R(2, 4), b = R(1, 6), n = R(2, 4);
+    return { topic: 'cad', q: `(${pw(mm)} + ${b})<sup>${n}</sup>`,
+      ans: `${n * mm}*x^${mm - 1}*(x^${mm}+${b})^${n - 1}`, missing: `${n}*(x^${mm}+${b})^${n - 1}`,
+      ansH: `${term(n * mm, mm - 1)}(${pw(mm)} + ${b})${supIf(n - 1)}`,
+      steps: [`Adentro: ${pw(mm)} + ${b}   ·   su derivada: ${term(mm, mm - 1)}`, `Afuera: (algo)<sup>${n}</sup> → ${n}(algo)${supIf(n - 1)}, con lo de adentro intacto`,
+        `Multiplica: ${n} · ${term(mm, mm - 1)} = ${term(n * mm, mm - 1)}`] };
+  }
+  function gEsp() {
+    const k = R(2, 9), mm = R(2, 6), b = R(1, 5);
+    const lin = Math.random() < 0.5;
+    const inH = lin ? `${k}${X}` : pw(mm), inM = lin ? `${k}*x` : `x^${mm}`;
+    const dH = lin ? `${k}` : term(mm, mm - 1), dM = lin ? `${k}` : `${mm}*x^${mm - 1}`;
+    const f = pick(['sin', 'cos', 'exp', 'ln']);
+    const s1 = `Adentro: ${inH}   ·   su derivada: ${dH}`;
+    if (f === 'sin') return { topic: 'esp', q: `sen(${inH})`, ans: `(${dM})*cos(${inM})`, missing: `cos(${inM})`,
+      ansH: `${dH} cos(${inH})`, steps: [s1, `Afuera: sen(algo) → cos(algo)  →  cos(${inH})`, `Multiplica por la derivada de adentro: ${dH}`] };
+    if (f === 'cos') return { topic: 'esp', q: `cos(${inH})`, ans: `-(${dM})*sin(${inM})`, missing: `-sin(${inM})`,
+      ansH: `−${dH} sen(${inH})`, steps: [s1, `Afuera: cos(algo) → −sen(algo)  →  −sen(${inH})`, `Multiplica por la derivada de adentro: ${dH}`] };
+    if (f === 'exp') return { topic: 'esp', q: `<i>e</i><sup>${inH}</sup>`, ans: `(${dM})*e^(${inM})`, missing: `e^(${inM})`,
+      ansH: `${dH}<i>e</i><sup>${inH}</sup>`, steps: [s1, `Afuera: e<sup>algo</sup> se queda igual  →  <i>e</i><sup>${inH}</sup>`, `Multiplica por la derivada de adentro: ${dH}`] };
+    if (lin) return { topic: 'esp', q: `ln(${inH})`, ans: `1/x`, missing: `1/(${k}*x)`, ansH: frac(1, X),
+      steps: [s1, `Afuera: ln(algo) → 1/algo  →  1/(${inH})`, `Multiplica: ${frac(k, `${k}${X}`)} y los ${k} se cancelan`] };
+    const inH2 = `${pw(mm)} + ${b}`, inM2 = `x^${mm}+${b}`;
+    return { topic: 'esp', q: `ln(${inH2})`, ans: `(${dM})/(${inM2})`, missing: `1/(${inM2})`, ansH: frac(dH, inH2),
+      steps: [`Adentro: ${inH2}   ·   su derivada: ${dH}`, `Afuera: ln(algo) → 1/algo  →  1/(${inH2})`, `Multiplica por la derivada de adentro: ${dH}`] };
+  }
+  function gIntA() {
+    const n = R(1, 5), k = nz(-3, 4), a = k * (n + 1);
+    return { topic: 'int', kind: 'i', q: `${term(a, n)} d${X}`, ans: `${k}*x^${n + 1}`, ansH: `${term(k, n + 1)} + C`,
+      steps: [`Suma 1 al exponente: ${n} + 1 = ${n + 1}`, `Divide entre el nuevo exponente: ${m(a)} ÷ ${n + 1} = ${m(k)}`, `Agrega + C`] };
+  }
+  function gIntB() {
+    const k1 = R(1, 3), k2 = nz(-4, 4), c = R(1, 9);
+    const t = [[3 * k1, 2], [2 * k2, 1], [c, 0]], r = [[k1, 3], [k2, 2], [c, 1]];
+    return { topic: 'int', kind: 'i', q: `(${poly(t)}) d${X}`, ans: polyM(r), ansH: `${poly(r)} + C`,
+      steps: [`Integra término por término`, `${term(3 * k1, 2)} → ${3 * k1}·${frac(pw(3), 3)} = ${term(k1, 3)}`,
+        `${term(2 * k2, 1)} → ${m(2 * k2)}·${frac(pw(2), 2)} = ${term(k2, 2)}`, `${c} → ${term(c, 1)} (un número solo gana una x)`, `Agrega + C`] };
+  }
+  const GEN = { pot: [gPot, gPoly, gNeg], pro: [gProd], coc: [gCocA, gCocB], cad: [gCadA, gCadB], esp: [gEsp, gEsp], int: [gIntA, gIntB] };
+
+  // ---------- lector de respuestas ----------
+  const SUP = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-' };
+  const FUN = ['sqrt', 'sin', 'cos', 'tan', 'ln', 'log'];
+  function toMath(raw, kind) {
+    let s = raw.toLowerCase().trim();
+    if (s.includes('=')) s = s.slice(s.lastIndexOf('=') + 1);
+    s = s.replace(/[−–—]/g, '-').replace(/[·×]/g, '*').replace(/÷/g, '/').replace(/√/g, 'sqrt').replace(/,/g, '.');
+    s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g, mt => '^(' + [...mt].map(c => SUP[c]).join('') + ')');
+    s = s.replace(/sen/g, 'sin').replace(/∫/g, '').replace(/\*\*/g, '^');
+    let hadC = false;
+    if (kind === 'i') {
+      s = s.replace(/d\s*x\s*$/, '');
+      s = s.replace(/([+-])\s*c(?![a-z])/g, () => { hadC = true; return ''; });
+      s = s.replace(/^\s*c\s*\+/, () => { hadC = true; return ''; });
+    }
+    const toks = [];
+    let i = 0;
+    while (i < s.length) {
+      const ch = s[i];
+      if (/\s/.test(ch)) { i++; continue; }
+      if (/[0-9.]/.test(ch)) { let j = i; while (j < s.length && /[0-9.]/.test(s[j])) j++; toks.push({ t: 'n', v: s.slice(i, j) }); i = j; continue; }
+      const f = FUN.find(fn => s.startsWith(fn, i));
+      if (f) { toks.push({ t: 'f', v: f === 'ln' ? 'log' : f }); i += f.length; continue; }
+      if (ch === 'x' || ch === 'e') { toks.push({ t: 'v', v: ch }); i++; continue; }
+      if ('+-*/^'.includes(ch)) { toks.push({ t: 'o', v: ch }); i++; continue; }
+      if ('([{'.includes(ch)) { toks.push({ t: '(', v: '(' }); i++; continue; }
+      if (')]}'.includes(ch)) { toks.push({ t: ')', v: ')' }); i++; continue; }
+      if (ch === 'c' && kind === 'i') throw new Error('Escribe la constante como “+ C” al final.');
+      throw new Error(`No reconozco “${raw.trim()[i] || ch}”.`);
+    }
+    if (!toks.length) throw new Error('');
+    const out = [];
+    toks.forEach((tk, idx) => {
+      const p = toks[idx - 1];
+      if (p && ['n', 'v', ')'].includes(p.t) && ['n', 'v', '(', 'f'].includes(tk.t) && !(p.t === 'n' && tk.t === 'n')) out.push('*');
+      out.push(tk.v);
+    });
+    return { expr: out.join(' '), hadC };
+  }
+  const pretty = e => e.replace(/ \* /g, '·').replace(/log/g, 'ln').replace(/ /g, '').replace(/([+\-])/g, ' $1 ').replace(/\( - /g, '(−').replace(/\^ - /g, '^−').trim();
+
+  const PTS = [0.37, 0.81, 1.23, 1.68, 2.41, 3.07];
+  function values(expr) {
+    const c = math.compile(expr);
+    return PTS.map(x => { const v = c.evaluate({ x }); return typeof v === 'number' ? v : NaN; });
+  }
+  const close = (u, c) => Math.abs(u - c) <= 1e-6 * (1 + Math.abs(c));
+  function sameAs(uv, cv) { let any = false; for (let k = 0; k < cv.length; k++) { if (!isFinite(cv[k])) continue; any = true; if (!isFinite(uv[k]) || !close(uv[k], cv[k])) return false; } return any; }
+  function sameUpToC(uv, cv) {
+    const d = []; for (let k = 0; k < cv.length; k++) { if (!isFinite(cv[k])) continue; if (!isFinite(uv[k])) return false; d.push(uv[k] - cv[k]); }
+    return d.length > 0 && d.every(v => close(v, d[0]));
+  }
+
+  // ---------- estado ----------
+  const KEY = 'repaso-derivadas-v1';
+  let st = { ok: 0, tot: 0, streak: 0, by: {}, topics: Object.keys(T) };
+  try { const sv = JSON.parse(localStorage.getItem(KEY)); if (sv && sv.topics) st = Object.assign(st, sv); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+
+  let cur = null, solved = false, counted = false, missedOnce = false;
+  const $ = id => document.getElementById(id);
+
+  function renderTopics() {
+    const box = $('topics'); box.innerHTML = '';
+    Object.entries(T).forEach(([k, name]) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip'; b.setAttribute('aria-pressed', st.topics.includes(k));
+      const r = st.by[k];
+      b.innerHTML = `${name}${r && r.tot ? `<span class="acc">${r.ok}/${r.tot}</span>` : ''}`;
+      b.onclick = () => {
+        if (st.topics.includes(k)) { if (st.topics.length === 1) return; st.topics = st.topics.filter(t => t !== k); }
+        else st.topics.push(k);
+        save(); renderTopics(); newProblem();
+      };
+      box.appendChild(b);
+    });
+  }
+  function renderStats() { $('sOk').textContent = st.ok; $('sTot').textContent = st.tot; $('sStreak').textContent = st.streak; }
+
+  function record(ok) {
+    if (counted) return; counted = true;
+    st.tot++; const r = st.by[cur.topic] || (st.by[cur.topic] = { ok: 0, tot: 0 }); r.tot++;
+    if (ok) { st.ok++; r.ok++; st.streak++; } else st.streak = 0;
+    save(); renderStats(); renderTopics();
+  }
+
+  function newProblem() {
+    const topic = pick(st.topics);
+    let p; let guard = 0;
+    do { p = pick(GEN[topic])(); guard++; } while (cur && p.q === cur.q && guard < 10);
+    cur = p; cur.kind = cur.kind || 'd';
+    solved = false; counted = false; missedOnce = false;
+    $('tag').textContent = T[cur.topic];
+    $('verb').textContent = cur.kind === 'i' ? 'Integra' : 'Deriva';
+    $('problem').innerHTML = cur.kind === 'i'
+      ? `<span class="integral">∫</span> ${cur.q}`
+      : `<span class="lhs"><i>f</i>(${X}) = </span>${cur.q}`;
+    $('checkBtn').textContent = 'Revisar';
+    $('resp').value = ''; $('preview').textContent = ''; $('preview').className = 'preview';
+    $('feedback').hidden = true; $('solution').hidden = true;
+    $('resp').placeholder = cur.kind === 'i' ? 'ej. 2x^3 + x + C' : 'ej. 2x·cos(x^2)';
+    const card = $('card'); card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop');
+  }
+
+  function feedback(type, title, msg) {
+    const f = $('feedback'); f.className = 'feedback ' + type; f.hidden = false;
+    f.innerHTML = `${title}${msg ? `<small>${msg}</small>` : ''}`;
+    f.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  function showSolution() {
+    $('steps').innerHTML = cur.steps.map(s => `<li>${s}</li>`).join('');
+    $('final').innerHTML = `${cur.kind === 'i' ? '' : `<i>f</i>′(${X}) = `}<b>${cur.ansH}</b>`;
+    $('solution').hidden = false;
+    $('checkBtn').textContent = 'Siguiente';
+  }
+
+  function check() {
+    if (solved) { newProblem(); $('resp').focus(); return; }
+    const raw = $('resp').value;
+    if (!raw.trim()) { feedback('info', 'Escribe tu respuesta primero.'); return; }
+    let parsed, uv, cv;
+    try { parsed = toMath(raw, cur.kind); uv = values(parsed.expr); cv = values(cur.ans); }
+    catch (e) { feedback('warn', 'No pude leer tu respuesta.', (e.message || '') + ' Revisa paréntesis y símbolos.'); return; }
+    const ok = cur.kind === 'i' ? sameUpToC(uv, cv) : sameAs(uv, cv);
+    if (ok) {
+      if (cur.kind === 'i' && !parsed.hadC) { feedback('warn', 'Casi: te faltó el + C.', 'La función está bien. Agrégale + C y vuelve a revisar.'); return; }
+      record(!missedOnce); solved = true;
+      feedback('ok', missedOnce ? '¡Ahora sí, correcto! ✓' : '¡Correcto! ✓', 'Presiona Enter o Siguiente para otro problema.');
+      showSolution(); return;
+    }
+    missedOnce = true;
+    let tip = 'Revisa tus pasos o pide una pista.';
+    const neg = cv.map(v => -v);
+    if (cur.missing) { try { if (sameAs(uv, values(cur.missing))) tip = 'Te faltó multiplicar por la derivada de lo de adentro (paso 2).'; } catch (e) {} }
+    if (cur.kind === 'd' && sameAs(uv, neg)) tip = 'Solo está mal el signo. Revisa los menos.';
+    if (cur.kind === 'i' && sameUpToC(uv, neg)) tip = 'Solo está mal el signo.';
+    feedback('bad', 'Todavía no.', tip);
+    if (!counted) { st.streak = 0; save(); renderStats(); }
+  }
+
+  // teclado de ayuda
+  const KEYS = ['x', '^', '(', ')', '/', '+', '−', 'sen(', 'cos(', 'e^(', 'ln(', '·', '+ C', '⌫'];
+  KEYS.forEach(k => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'key'; b.textContent = k;
+    if (k === '⌫') b.setAttribute('aria-label', 'Borrar');
+    // evita que el campo pierda el foco al tocar una tecla
+    b.addEventListener('pointerdown', e => e.preventDefault());
+    b.onclick = () => {
+      const inp = $('resp');
+      let a = inp.selectionStart ?? inp.value.length;
+      const z = inp.selectionEnd ?? a;
+      let ins = k;
+      if (k === '⌫') { ins = ''; if (a === z && a > 0) a--; }
+      inp.value = inp.value.slice(0, a) + ins + inp.value.slice(z);
+      inp.setSelectionRange(a + ins.length, a + ins.length); updatePreview();
+    };
+    $('keys').appendChild(b);
+  });
+
+  function updatePreview() {
+    const v = $('resp').value, p = $('preview');
+    if (!v.trim()) { p.textContent = ''; return; }
+    try { const r = toMath(v, cur.kind); p.className = 'preview'; p.textContent = 'Leo: ' + pretty(r.expr) + (r.hadC ? ' + C' : ''); }
+    catch (e) { p.className = 'preview err'; p.textContent = e.message || ''; }
+  }
+
+  $('resp').addEventListener('input', updatePreview);
+  $('resp').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); check(); } });
+  $('checkBtn').onclick = check;
+  $('hintBtn').onclick = () => feedback('info', 'Pista', cur.steps[0]);
+  $('solBtn').onclick = () => { if (!solved) { record(false); solved = true; } showSolution(); feedback('info', 'Revisa la solución y luego pasa al siguiente.'); };
+  $('nextBtn').onclick = () => { newProblem(); };
+  $('resetBtn').onclick = () => { if (!confirm('¿Reiniciar el marcador?')) return; st.ok = 0; st.tot = 0; st.streak = 0; st.by = {}; save(); renderStats(); renderTopics(); };
+
+  renderTopics(); renderStats(); newProblem();
+
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
+})();
+</script>
+</body>
+</html>
