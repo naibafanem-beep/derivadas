@@ -1,5 +1,5 @@
 // Red primero (para que veas tus cambios) y caché como respaldo sin conexión.
-const CACHE = 'repaso-v1';
+const CACHE = 'repaso-v2';
 const FILES = ['./', 'index.html', 'math.js', 'stix.woff2', 'stix-italic.woff2', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
