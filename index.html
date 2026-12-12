@@ -48,7 +48,7 @@ h1 { font-size: 1.25rem; font-weight: 500; margin: 0; }
 
 main {
   max-width: calc(640px + 32px); margin: 0 auto; display: flex; flex-direction: column; gap: 12px;
-  padding: 4px max(16px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  padding: 4px max(16px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px) + var(--kb, 0px)) max(16px, env(safe-area-inset-left, 0px));
 }
 .topics { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px; scrollbar-width: none; }
 .topics::-webkit-scrollbar { display: none; }
@@ -60,11 +60,12 @@ main {
 .stats { display: flex; gap: 20px; font-size: 0.8125rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .stats b { color: var(--on); font-size: 1rem; font-weight: 600; margin-right: 4px; }
 
-.card { background: var(--surface); border-radius: 16px; padding: 20px 16px 16px; display: flex; flex-direction: column; gap: 16px; }
+.feedback { scroll-margin-bottom: calc(var(--kb, 0px) + 8px); }
+.card { scroll-margin-top: calc(64px + env(safe-area-inset-top, 0px)); background: var(--surface); border-radius: 16px; padding: 20px 16px 16px; display: flex; flex-direction: column; gap: 16px; }
 .qhead { display: flex; justify-content: space-between; gap: 12px; font-size: 0.8125rem; font-weight: 500; }
 .tag { color: var(--primary-text); }
 .verb { color: var(--muted); }
-.problem { font-family: var(--math); font-size: clamp(1.6rem, 7vw, 2.25rem); line-height: 1.6; text-align: center; overflow-x: auto; padding: 8px 0; }
+.problem { font-family: var(--math); font-size: clamp(1.6rem, 7vw, 2.25rem); line-height: 1.6; text-align: center; overflow-x: auto; padding: 8px 0; min-height: 96px; }
 .problem .lhs { color: var(--muted); }
 .integral { font-size: 1.4em; vertical-align: -0.12em; }
 sup { font-size: 0.62em; line-height: 0; }
@@ -80,13 +81,21 @@ sup { font-size: 0.62em; line-height: 0; }
 #resp { width: 100%; height: 56px; padding: 0 14px; font: 18px var(--sans); color: var(--on); background: transparent; border: 1px solid var(--outline); border-radius: 8px; outline: none; -webkit-appearance: none; }
 #resp:focus { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
 #resp::placeholder { color: #77756e; }
-.preview { font-size: 0.8125rem; color: var(--muted); margin-top: -10px; padding: 0 4px; overflow-wrap: anywhere; }
-.preview:empty { display: none; }
+.preview { font-size: 0.8125rem; color: var(--muted); min-height: 1.3em; margin-top: -10px; padding: 0 4px; overflow-wrap: anywhere; }
 .preview.err { color: var(--bad); }
-.keys { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
-.key { height: 44px; padding: 0; border: 0; border-radius: 8px; background: var(--surface-2); color: var(--on); font-size: 1rem; }
+.kb { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; background: #141413; border-top: 1px solid var(--surface-3);
+  padding: 4px max(6px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px));
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.kb > div { max-width: 520px; margin: 0 auto; }
+.kbar { display: flex; gap: 4px; }
+.kbar button { height: 34px; min-width: 56px; border: 0; background: none; color: var(--muted); font-size: 1.05rem; }
+.kbar button:last-child { margin-left: auto; }
+.keys { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.key { position: relative; height: clamp(40px, 6.2vh, 50px); padding: 0; border: 0; border-radius: 8px; background: var(--surface-2); color: var(--on); font-size: 1.15rem; touch-action: manipulation; }
 .key:active { background: var(--surface-3); }
-
+.key.go { background: var(--primary); color: var(--on-primary); font-weight: 700; }
+.key.has-alt::after { content: attr(data-alt); position: absolute; top: 1px; right: 7px; font-size: 0.9rem; color: var(--primary-text); }
+.key.held::after { content: attr(data-alt); inset: auto; left: 50%; bottom: calc(100% + 4px); transform: translateX(-50%); width: 52px; height: 52px; border-radius: 10px; background: var(--primary); color: var(--on-primary); font-size: 2rem; line-height: 52px; }
 .actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
 .btn { min-height: 44px; padding: 0 8px; border: 0; border-radius: 999px; font-size: 0.875rem; font-weight: 600; background: var(--surface-2); color: var(--on); }
 .btn:active { filter: brightness(1.15); }
@@ -138,17 +147,16 @@ code { color: var(--on); background: var(--surface-2); padding: 1px 6px; border-
     <div class="problem" id="problem"></div>
     <div class="field">
       <label for="resp">Tu respuesta</label>
-      <input id="resp" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+      <input id="resp" type="text" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
     </div>
     <div class="preview" id="preview"></div>
-    <div class="keys" id="keys"></div>
+    <div class="feedback" id="feedback" role="status" hidden></div>
     <div class="actions">
       <button class="btn primary" id="checkBtn" type="button">Revisar</button>
       <button class="btn" id="hintBtn" type="button">Pista</button>
       <button class="btn" id="solBtn" type="button">Solución</button>
       <button class="btn ghost" id="nextBtn" type="button">Saltar →</button>
     </div>
-    <div class="feedback" id="feedback" role="status" hidden></div>
     <div class="solution" id="solution" hidden>
       <h2>Solución paso a paso</h2>
       <ol id="steps"></ol>
@@ -158,10 +166,19 @@ code { color: var(--on); background: var(--surface-2); padding: 1px 6px; border-
 
   <details>
     <summary>¿Cómo escribo las respuestas?</summary>
-    <p>Potencias con <code>^</code>: <code>3x^2</code>. Usa paréntesis en exponentes y denominadores: <code>e^(4x)</code>, <code>6/(x+3)^2</code>.</p>
+    <p>Deja presionado un número para escribirlo como potencia (<code>x²</code>); con <code>−</code> sale el signo <code>⁻</code>. También puedes usar <code>^</code>: <code>3x^2</code>. Usa paréntesis en exponentes y denominadores: <code>e^(4x)</code>, <code>6/(x+3)^2</code>.</p>
     <p>Puedes escribir <code>sen</code> o <code>sin</code>, y <code>ln</code>. En integrales termina con <code>+ C</code>.</p>
   </details>
 </main>
+
+<div class="kb" id="kb" role="group" aria-label="Teclado" hidden><div>
+  <div class="kbar">
+    <button type="button" id="kbLeft" aria-label="Mover cursor a la izquierda">◀</button>
+    <button type="button" id="kbRight" aria-label="Mover cursor a la derecha">▶</button>
+    <button type="button" id="kbHide">Ocultar</button>
+  </div>
+  <div class="keys" id="keys"></div>
+</div></div>
 
 <script src="math.js"></script>
 <script>
@@ -398,6 +415,7 @@ code { color: var(--on); background: var(--surface-2); padding: 1px 6px; border-
     $('final').innerHTML = `${cur.kind === 'i' ? '' : `<i>f</i>′(${X}) = `}<b>${cur.ansH}</b>`;
     $('solution').hidden = false;
     $('checkBtn').textContent = 'Siguiente';
+    closeKb();
   }
 
   function check() {
@@ -424,24 +442,73 @@ code { color: var(--on); background: var(--surface-2); padding: 1px 6px; border-
     if (!counted) { st.streak = 0; save(); renderStats(); }
   }
 
-  // teclado de ayuda
-  const KEYS = ['x', '^', '(', ')', '/', '+', '−', 'sen(', 'cos(', 'e^(', 'ln(', '·', '+ C', '⌫'];
+  // teclado propio de la app (el del iPhone no se abre: inputmode="none")
+  const SUPD = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+  const KEYS = [
+    'sen(', 'cos(', 'ln(', 'e^(', '^',
+    '7', '8', '9', '(', ')',
+    '4', '5', '6', '/', '·',
+    '1', '2', '3', '+', '−',
+    'x', '0', '+ C', '⌫', 'ok'
+  ];
+  function type(k) {
+    const inp = $('resp');
+    let a = inp.selectionStart ?? inp.value.length;
+    const z = inp.selectionEnd ?? a;
+    let ins = k;
+    if (k === '⌫') { ins = ''; if (a === z && a > 0) a--; }
+    inp.value = inp.value.slice(0, a) + ins + inp.value.slice(z);
+    inp.focus({ preventScroll: true });
+    inp.setSelectionRange(a + ins.length, a + ins.length); updatePreview();
+  }
+  function move(d) {
+    const inp = $('resp'), p = Math.max(0, Math.min(inp.value.length, (inp.selectionStart ?? inp.value.length) + d));
+    inp.focus({ preventScroll: true }); inp.setSelectionRange(p, p);
+  }
+  function openKb() {
+    if (!$('kb').hidden) return;
+    $('kb').hidden = false;
+    document.documentElement.style.setProperty('--kb', $('kb').offsetHeight + 'px');
+    $('card').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+  function closeKb() {
+    $('kb').hidden = true;
+    document.documentElement.style.setProperty('--kb', '0px');
+    $('resp').blur();
+  }
+  const keep = el => el.addEventListener('pointerdown', e => e.preventDefault());
   KEYS.forEach(k => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'key'; b.textContent = k;
-    if (k === '⌫') b.setAttribute('aria-label', 'Borrar');
-    // evita que el campo pierda el foco al tocar una tecla
-    b.addEventListener('pointerdown', e => e.preventDefault());
-    b.onclick = () => {
-      const inp = $('resp');
-      let a = inp.selectionStart ?? inp.value.length;
-      const z = inp.selectionEnd ?? a;
-      let ins = k;
-      if (k === '⌫') { ins = ''; if (a === z && a > 0) a--; }
-      inp.value = inp.value.slice(0, a) + ins + inp.value.slice(z);
-      inp.setSelectionRange(a + ins.length, a + ins.length); updatePreview();
-    };
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'key';
+    b.textContent = k === 'ok' ? '✓' : k;
+    keep(b);
+    const digit = /^[0-9]$/.test(k), minus = k === '−';
+    if (k === 'ok') { b.classList.add('go'); b.setAttribute('aria-label', 'Revisar'); b.onclick = () => check(); }
+    else if (digit || minus || k === '⌫') {
+      // mantener presionado: potencia (o repetir, en borrar)
+      const alt = digit ? SUPD[+k] : minus ? '⁻' : null;
+      if (alt) { b.dataset.alt = alt; b.classList.add('has-alt'); }
+      else b.setAttribute('aria-label', 'Borrar');
+      let timer = null, rep = null, held = false, down = false;
+      const stop = () => { clearTimeout(timer); clearInterval(rep); b.classList.remove('held'); down = false; };
+      b.addEventListener('pointerdown', () => {
+        stop(); down = true; held = false;
+        timer = setTimeout(() => {
+          held = true;
+          if (alt) b.classList.add('held');
+          else { type(k); rep = setInterval(() => type(k), 90); }
+        }, 380);
+      });
+      b.addEventListener('pointerup', () => { if (!down) return; const h = held; stop(); if (alt) type(h ? alt : k); else if (!h) type(k); });
+      b.addEventListener('pointercancel', stop);
+      b.addEventListener('pointerleave', stop);
+      b.addEventListener('contextmenu', e => e.preventDefault());
+      b.onclick = e => { if (e.detail === 0) type(k); };
+    } else b.onclick = () => type(k);
     $('keys').appendChild(b);
   });
+  [['kbLeft', () => move(-1)], ['kbRight', () => move(1)], ['kbHide', closeKb]].forEach(([id, fn]) => { keep($(id)); $(id).onclick = fn; });
+  $('resp').addEventListener('focus', openKb);
+  $('resp').addEventListener('click', openKb);
 
   function updatePreview() {
     const v = $('resp').value, p = $('preview');
